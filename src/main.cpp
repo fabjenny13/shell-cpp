@@ -8,4 +8,12 @@ int main() {
 
   // TODO: Uncomment the code below to pass the first stage
   std::cout << "$ ";
+
+  std::string input;
+  getline(std::cin, input);
+
+  if(input != "")
+  {
+    std::cout << input << ": command not found";
+  }
 }
