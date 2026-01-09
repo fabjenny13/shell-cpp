@@ -33,6 +33,9 @@ int main() {
     if (found_it != end) {
       std::cout << command << " is a shell builtin" << std::endl;
     }
+    else {
+      std::cout << command << ": not found" << std::endl;
+    }
   }
   else if(input == "exit")
   {
