@@ -6,6 +6,8 @@ int main() {
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
+  std::string validCommands[] = {"echo", "exit", "type"};
+
   while(true)
   {
   std::cout << "$ ";
@@ -17,7 +19,22 @@ int main() {
     getline(std::cin, input);
   }
 
-  if(input == "exit")
+  if(input.find("type ") == 0)
+  {
+    std::string command = input.substr(5);
+
+    auto begin = std::begin(validCommands);
+    auto end = std::end(validCommands);
+
+    // Use std::find to search for the value
+    auto found_it = std::find(begin, end, command);
+
+    // Check if the returned iterator is not the end iterator
+    if (found_it != end) {
+      std::cout << command << " is a shell builtin" << std::endl;
+    }
+  }
+  else if(input == "exit")
   {
     break;
   } 
