@@ -113,7 +113,7 @@ int main() {
     std::string path = SearchPathInEnv(file);
     if(path != "" && has_executable_permission(path))
     {
-      path += input.substr(dpos + 1, input.size() - 1);
+      path += input.substr(dpos, input.size() - 1);
       ExecuteFile(path);
     }
     else
