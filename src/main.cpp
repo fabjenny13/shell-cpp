@@ -6,6 +6,19 @@
 
 
 namespace fs = std::filesystem;
+  std::string validCommands[] = {"echo", "exit", "type"};
+
+
+bool is_valid_command(const std::string& command) {
+    auto begin = std::begin(validCommands);
+    auto end = std::end(validCommands);
+
+    // Use std::find to search for the value
+    auto found_it = std::find(begin, end, command);
+
+
+    return found_it != end;
+}
 
 bool has_executable_permission(const fs::path& path) {
     std::error_code ec;
@@ -18,19 +31,46 @@ bool has_executable_permission(const fs::path& path) {
            (perms & fs::perms::others_exec) != fs::perms::none;
 }
 
+void ExecuteFile(const std::string& path) 
+{
+    std::system(path.c_str());
+    std::cout << std::ifstream(path).rdbuf();
+}
+
+std::string SearchPathInEnv(const std::string& input) 
+{
+    const char* envPath = std::getenv("PATH");
+    if(envPath != nullptr)
+    {
+      std::string path(envPath);
+      size_t pos = 0;
+
+      while ((pos = path.find(':')) != std::string::npos) {
+        std::string dir = path.substr(0, pos);
+        std::string fullPath = dir + "/" + input;
+
+        if (std::ifstream(fullPath).good() && has_executable_permission(fullPath)) {
+          return fullPath;
+          break;
+        }
+
+        path.erase(0, pos + 1);
+      }
+    }
+
+    return "";
+
+}
+
 int main() {
   // Flush after every std::cout / std:cerr
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
-  std::string validCommands[] = {"echo", "exit", "type"};
-
-  const char* envPath = std::getenv("PATH");
 
   while(true)
   {
   std::cout << "$ ";
-
   std::string input = "";
 
   while(input == "")
@@ -42,41 +82,18 @@ int main() {
   {
     std::string command = input.substr(5);
 
-    auto begin = std::begin(validCommands);
-    auto end = std::end(validCommands);
-
-    // Use std::find to search for the value
-    auto found_it = std::find(begin, end, command);
-
-    // Check if the returned iterator is not the end iterator
-    if (found_it != end) {
+    if (is_valid_command(command)) {
       std::cout << command << " is a shell builtin" << std::endl;
     }
-    else if(envPath != nullptr)
-    {
-      std::string path(envPath);
-      size_t pos = 0;
-      bool found = false;
-
-      while ((pos = path.find(':')) != std::string::npos) {
-        std::string dir = path.substr(0, pos);
-        std::string fullPath = dir + "/" + command;
-
-        if (std::ifstream(fullPath).good() && has_executable_permission(fullPath)) {
-          std::cout << command << " is " << fullPath << std::endl;
-          found = true;
-          break;
-        }
-
-        path.erase(0, pos + 1);
-      }
-
-      if (!found) {
-        std::cout << command << ": not found" << std::endl;
-      }
-    }
     else {
-      std::cout << command << ": not found" << std::endl;
+
+      std::string path = SearchPathInEnv(command);
+      if(path != "" && has_executable_permission(path))
+      {
+        std::cout << command << " is " << path << std::endl;
+      }
+      else
+        std::cout << command << ": not found" << std::endl;
     }
   }
   else if(input == "exit")
@@ -88,10 +105,23 @@ int main() {
     std::cout << input.substr(5) << std::endl;
   }
   else{
-    std::cout << input << ": command not found" << std::endl;
+
+    std::string file = "";
+
+    int dpos = input.find(" ");
+    file = dpos != std::string::npos ? input.substr(0, dpos) : input;
+    std::string path = SearchPathInEnv(file);
+    if(path != "" && has_executable_permission(path))
+    {
+      path += input.substr(dpos + 1, input.size() - 1);
+      ExecuteFile(path);
+    }
+    else
+    {
+      std::cout << input << ": command not found" << std::endl;
+    }
   }
-  
-  
+
 
   }
 }
