@@ -1,9 +1,8 @@
 #include <iostream>
 #include <string>
-#include <cstdlib>
 #include <filesystem>
 #include <fstream>
-
+#include <cstdio>
 
 namespace fs = std::filesystem;
   std::string validCommands[] = {"echo", "exit", "type"};
@@ -33,8 +32,39 @@ bool has_executable_permission(const fs::path& path) {
 
 void ExecuteFile(const std::string& path) 
 {
-    std::system(path.c_str());
-    std::cout << std::ifstream(path).rdbuf();
+
+  char buffer[128];
+  std::string result;  
+
+  FILE* pipe = _popen(path.c_str(), "r");
+  
+  if(!pipe)
+  {
+    std::cerr << "Failed to run program." << std::endl;
+    return;
+  }
+  
+  try {
+    while(fgets(buffer, sizeof(buffer), pipe) != nullptr)
+    {
+      result += buffer;
+    }
+  }
+  catch(...)
+  {
+    _pclose(pipe);
+    throw;
+  }
+
+  int status = _pclose(pipe);
+  if(status == -1)
+  {
+    std::cerr << "An error occured." << std::endl;
+    return;
+  }
+
+
+  std::cout << result;
 }
 
 std::string SearchPathInEnv(const std::string& input) 
