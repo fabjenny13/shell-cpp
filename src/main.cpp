@@ -4,9 +4,6 @@
 #include <fstream>
 #include <cstdio>
 
-#define popen _popen
-#define pclose _pclose
-
 namespace fs = std::filesystem;
   std::string validCommands[] = {"echo", "exit", "type"};
 
@@ -59,7 +56,7 @@ void ExecuteFile(const std::string& path)
     throw;
   }
 
-  int status = _pclose(pipe);
+  int status = pclose(pipe);
   if(status == -1)
   {
     std::cerr << "An error occured." << std::endl;
