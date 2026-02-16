@@ -70,57 +70,56 @@ int main() {
 
   while(true)
   {
-  std::cout << "$ ";
-  std::string input = "";
-
-  while(input == "")
-  {
-    getline(std::cin, input);
-  }
-
-  if(input.find("type ") == 0)
-  {
-    std::string command = input.substr(5);
-
-    if (is_valid_command(command)) {
-      std::cout << command << " is a shell builtin" << std::endl;
+    std::cout << "$ ";
+    std::string input = "";
+    
+    while(input == "")
+    {
+      getline(std::cin, input);
     }
-    else {
-
-      std::string path = SearchPathInEnv(command);
+   
+    if(input.find("type ") == 0)
+    {
+      std::string command = input.substr(5);
+    
+      if (is_valid_command(command)) {
+        std::cout << command << " is a shell builtin" << std::endl;
+      }
+      else {
+      
+        std::string path = SearchPathInEnv(command);
+        if(path != "" && has_executable_permission(path))
+        {
+          std::cout << command << " is " << path << std::endl;
+        }
+        else
+          std::cout << command << ": not found" << std::endl;
+      }
+    }
+    else if(input == "exit")
+    {
+      break;
+    } 
+    else if(input.find("echo ") == 0)
+    {
+      std::cout << input.substr(5) << std::endl;
+    }
+    else{
+    
+      std::string file = "";
+    
+      int dpos = input.find(" ");
+      file = dpos != std::string::npos ? input.substr(0, dpos) : input;
+      std::string path = SearchPathInEnv(file);
       if(path != "" && has_executable_permission(path))
       {
-        std::cout << command << " is " << path << std::endl;
+        ExecuteFile(input);
       }
       else
-        std::cout << command << ": not found" << std::endl;
+      {
+        std::cout << input << ": not found" << std::endl;
+      }
     }
-  }
-  else if(input == "exit")
-  {
-    break;
-  } 
-  else if(input.find("echo ") == 0)
-  {
-    std::cout << input.substr(5) << std::endl;
-  }
-  else{
-
-    std::string file = "";
-
-    int dpos = input.find(" ");
-    file = dpos != std::string::npos ? input.substr(0, dpos) : input;
-    std::string path = SearchPathInEnv(file);
-    if(path != "" && has_executable_permission(path))
-    {
-      ExecuteFile(input);
-    }
-    else
-    {
-      std::cout << input << ": command not found" << std::endl;
-    }
-  }
-
 
   }
 }
