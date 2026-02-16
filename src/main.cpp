@@ -4,6 +4,9 @@
 #include <fstream>
 #include <cstdio>
 
+#define popen _popen
+#define pclose _pclose
+
 namespace fs = std::filesystem;
   std::string validCommands[] = {"echo", "exit", "type"};
 
@@ -36,7 +39,7 @@ void ExecuteFile(const std::string& path)
   char buffer[128];
   std::string result;  
 
-  FILE* pipe = _popen(path.c_str(), "r");
+  FILE* pipe = popen(path.c_str(), "r");
   
   if(!pipe)
   {
@@ -52,7 +55,7 @@ void ExecuteFile(const std::string& path)
   }
   catch(...)
   {
-    _pclose(pipe);
+    pclose(pipe);
     throw;
   }
 
